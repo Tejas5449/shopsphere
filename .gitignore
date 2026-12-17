@@ -1,0 +1,29 @@
+# Java
+*.class
+*.jar
+*.war
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
