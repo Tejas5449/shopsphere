@@ -7,21 +7,14 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(
-    name = "products",
-    indexes = {
-        @Index(
-            name = "idx_product_sku",
-            columnList = "sku"
-        ),
-        @Index(
-            name = "idx_product_name",
-            columnList = "name"
-        )
-    }
-)
+@Table(name = "products", indexes = {
+        @Index(name = "idx_product_sku", columnList = "sku"),
+        @Index(name = "idx_product_name", columnList = "name")
+})
 @Getter
 @Setter
 public class Product {
@@ -67,8 +60,11 @@ public class Product {
     }
 
     @ManyToOne(fetch = FetchType.LAZY)
-@JoinColumn(name = "category_id")
-private Category category;
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
+    private List<ProductImage> images = new ArrayList<>();
 
     // Generate getters and setters using VS Code:
     // Right-click inside class -> Source Action
