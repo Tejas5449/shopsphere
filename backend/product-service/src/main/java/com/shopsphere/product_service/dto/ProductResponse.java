@@ -12,6 +12,7 @@ public record ProductResponse(
     BigDecimal price,
     Integer stockQuantity,
     Boolean active,
+    Long categoryId,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ) {}

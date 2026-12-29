@@ -1,27 +1,37 @@
-
 package com.shopsphere.product_service.dto;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
 import java.math.BigDecimal;
 
 public record ProductRequest(
 
-    @NotBlank(message = "Product name is required")
-    String name,
+        @NotBlank(message = "Product name is required")
+        @Size(max = 150)
+        String name,
 
-    String description,
+        @Size(max = 1000)
+        String description,
 
-    @NotBlank(message = "SKU is required")
-    String sku,
+        @NotBlank(message = "SKU is required")
+        @Size(max = 50)
+        String sku,
 
-    @NotNull(message = "Price is required")
-    @DecimalMin(value = "0.01",
-            message = "Price must be greater than zero")
-    BigDecimal price,
+        @NotNull(message = "Price is required")
+        @DecimalMin(value = "0.01", message = "Price must be greater than zero")
+        BigDecimal price,
 
-    @NotNull(message = "Stock quantity is required")
-    @Min(value = 0,
-            message = "Stock cannot be negative")
-    Integer stockQuantity
+        @NotNull(message = "Stock quantity is required")
+        @Min(value = 0, message = "Stock quantity cannot be negative")
+        Integer stockQuantity,
+
+        @NotNull(message = "Category ID is required")
+        @Positive(message = "Category ID must be positive")
+        Long categoryId
 
 ) {}

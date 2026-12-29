@@ -3,6 +3,8 @@ package com.shopsphere.product_service.controller;
 
 import com.shopsphere.product_service.dto.ProductRequest;
 import com.shopsphere.product_service.dto.ProductResponse;
+import com.shopsphere.product_service.response.ApiResponse;
+import com.shopsphere.product_service.response.ApiResponseBuilder;
 import com.shopsphere.product_service.service.ProductService;
 
 import jakarta.validation.Valid;
@@ -23,53 +25,60 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final ApiResponseBuilder responseBuilder;
 
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService,
+         ApiResponseBuilder responseBuilder) {
         this.productService = productService;
+        this.responseBuilder = responseBuilder;
+
     }
 
     @PostMapping
-    public ResponseEntity<ProductResponse> createProduct(
+    public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
             @Valid @RequestBody ProductRequest request) {
 
         ProductResponse response = productService.createProduct(request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return responseBuilder.success("Product created successfully", response,
+                HttpStatus.CREATED);
     }
 
     @GetMapping
-    public ResponseEntity<List<ProductResponse>> getAllProducts() {
+    public ResponseEntity<ApiResponse<List<ProductResponse>>> getAllProducts() {
 
-        return ResponseEntity.ok(productService.getAllProducts());
+        return responseBuilder.success("Products retrieved successfully",
+                productService.getAllProducts(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProductResponse> getProductById(
+    public ResponseEntity<ApiResponse<ProductResponse>> getProductById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(productService.getProductById(id));
+        return responseBuilder.success("Product retrieved successfully",
+                productService.getProductById(id), HttpStatus.OK);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProductResponse> updateProduct(
+    public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(
             @PathVariable Long id,
             @Valid @RequestBody ProductRequest request) {
 
-        return ResponseEntity.ok(
-                productService.updateProduct(id, request)
-        );
+        return responseBuilder.success("Product updated successfully",
+                productService.updateProduct(id, request), HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long id) {
 
         productService.deleteProduct(id);
 
-        return ResponseEntity.noContent().build();
+        return responseBuilder.success("Product deleted successfully", null,
+                HttpStatus.OK);
     }
 
     @GetMapping("/page")
-    public ResponseEntity<Page<ProductResponse>> getProducts(
+    public ResponseEntity<ApiResponse<Page<ProductResponse>>> getProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id") String sortBy,
@@ -77,8 +86,7 @@ public class ProductController {
 
         if (page < 0 || size < 1 || size > 100) {
             throw new IllegalArgumentException(
-                    "Page must be non-negative and size must be between 1 and 100"
-            );
+                    "Page must be non-negative and size must be between 1 and 100");
         }
 
         Sort sort = direction.equalsIgnoreCase("desc")
@@ -87,6 +95,7 @@ public class ProductController {
 
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        return ResponseEntity.ok(productService.getProducts(pageable));
+        return responseBuilder.success("Products retrieved successfully",
+                productService.getProducts(pageable), HttpStatus.OK);
     }
 }

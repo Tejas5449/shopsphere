@@ -1,6 +1,9 @@
 
 package com.shopsphere.product_service.exception;
 
+import com.shopsphere.product_service.response.ApiResponse;
+import com.shopsphere.product_service.response.ApiResponseBuilder;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.http.HttpStatus;
@@ -16,8 +19,14 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private final ApiResponseBuilder responseBuilder;
+
+    public GlobalExceptionHandler(ApiResponseBuilder responseBuilder) {
+        this.responseBuilder = responseBuilder;
+    }
+
     @ExceptionHandler(ProductNotFoundException.class)
-    public ResponseEntity<ApiError> handleNotFound(
+    public ResponseEntity<ApiResponse<ApiError>> handleNotFound(
             ProductNotFoundException ex,
             HttpServletRequest request) {
 
@@ -29,7 +38,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DuplicateProductException.class)
-    public ResponseEntity<ApiError> handleDuplicate(
+    public ResponseEntity<ApiResponse<ApiError>> handleDuplicate(
             DuplicateProductException ex,
             HttpServletRequest request) {
 
@@ -41,7 +50,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiError> handleValidation(
+    public ResponseEntity<ApiResponse<ApiError>> handleValidation(
             MethodArgumentNotValidException ex,
             HttpServletRequest request) {
 
@@ -61,7 +70,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ApiError> handleBadRequest(
+    public ResponseEntity<ApiResponse<ApiError>> handleBadRequest(
             IllegalArgumentException ex,
             HttpServletRequest request) {
 
@@ -72,7 +81,7 @@ public class GlobalExceptionHandler {
                 Map.of());
     }
 
-    private ResponseEntity<ApiError> buildError(
+    private ResponseEntity<ApiResponse<ApiError>> buildError(
             HttpStatus status,
             String message,
             String path,
@@ -86,6 +95,6 @@ public class GlobalExceptionHandler {
                 path,
                 validationErrors);
 
-        return ResponseEntity.status(status).body(error);
+        return responseBuilder.failure(message, error, status);
     }
 }
