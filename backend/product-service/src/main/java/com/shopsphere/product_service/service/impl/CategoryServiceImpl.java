@@ -3,6 +3,8 @@ package com.shopsphere.product_service.service.impl;
 import com.shopsphere.product_service.dto.CategoryRequest;
 import com.shopsphere.product_service.dto.CategoryResponse;
 import com.shopsphere.product_service.entity.Category;
+import com.shopsphere.product_service.exception.CategoryNotFoundException;
+import com.shopsphere.product_service.exception.DuplicateCategoryException;
 import com.shopsphere.product_service.repository.CategoryRepository;
 import com.shopsphere.product_service.service.CategoryService;
 
@@ -26,7 +28,7 @@ public class CategoryServiceImpl implements CategoryService {
     public CategoryResponse createCategory(CategoryRequest request) {
 
         if (categoryRepository.existsByNameIgnoreCase(request.name())) {
-            throw new IllegalArgumentException(
+            throw new DuplicateCategoryException(
                     "Category already exists: " + request.name()
             );
         }
@@ -57,7 +59,7 @@ public class CategoryServiceImpl implements CategoryService {
     public CategoryResponse getCategoryById(Long id) {
 
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new CategoryNotFoundException(
                         "Category not found with id: " + id
                 ));
 
@@ -70,7 +72,7 @@ public class CategoryServiceImpl implements CategoryService {
             CategoryRequest request) {
 
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new CategoryNotFoundException(
                         "Category not found with id: " + id
                 ));
 
@@ -80,7 +82,7 @@ public class CategoryServiceImpl implements CategoryService {
                 );
 
         if (duplicateName) {
-            throw new IllegalArgumentException(
+            throw new DuplicateCategoryException(
                     "Category already exists: " + request.name()
             );
         }
@@ -97,7 +99,7 @@ public class CategoryServiceImpl implements CategoryService {
     public void deleteCategory(Long id) {
 
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new CategoryNotFoundException(
                         "Category not found with id: " + id
                 ));
 

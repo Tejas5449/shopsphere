@@ -1,3 +1,4 @@
+
 package com.shopsphere.product_service.controller;
 
 import com.shopsphere.product_service.dto.CategoryRequest;
@@ -24,57 +25,77 @@ public class CategoryController {
     public CategoryController(
             CategoryService categoryService,
             ApiResponseBuilder responseBuilder) {
+
         this.categoryService = categoryService;
         this.responseBuilder = responseBuilder;
     }
 
-    // Create Category
     @PostMapping
     public ResponseEntity<ApiResponse<CategoryResponse>> createCategory(
             @Valid @RequestBody CategoryRequest request) {
 
-        CategoryResponse response =
+        CategoryResponse category =
                 categoryService.createCategory(request);
 
-        return responseBuilder.success("Category created successfully", response,
-                HttpStatus.CREATED);
+        return responseBuilder.success(
+                "Category created successfully",
+                category,
+                HttpStatus.CREATED
+        );
     }
 
-    // Get All Categories
     @GetMapping
     public ResponseEntity<ApiResponse<List<CategoryResponse>>> getAllCategories() {
 
-        return responseBuilder.success("Categories retrieved successfully",
-                categoryService.getAllCategories(), HttpStatus.OK);
+        List<CategoryResponse> categories =
+                categoryService.getAllCategories();
+
+        return responseBuilder.success(
+                "Categories fetched successfully",
+                categories,
+                HttpStatus.OK
+        );
     }
 
-    // Get Category By ID
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<CategoryResponse>> getCategoryById(
             @PathVariable Long id) {
 
-        return responseBuilder.success("Category retrieved successfully",
-                categoryService.getCategoryById(id), HttpStatus.OK);
+        CategoryResponse category =
+                categoryService.getCategoryById(id);
+
+        return responseBuilder.success(
+                "Category fetched successfully",
+                category,
+                HttpStatus.OK
+        );
     }
 
-    // Update Category
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<CategoryResponse>> updateCategory(
             @PathVariable Long id,
             @Valid @RequestBody CategoryRequest request) {
 
-        return responseBuilder.success("Category updated successfully",
-                categoryService.updateCategory(id, request), HttpStatus.OK);
+        CategoryResponse category =
+                categoryService.updateCategory(id, request);
+
+        return responseBuilder.success(
+                "Category updated successfully",
+                category,
+                HttpStatus.OK
+        );
     }
 
-    // Delete Category
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteCategory(
             @PathVariable Long id) {
 
         categoryService.deleteCategory(id);
 
-        return responseBuilder.success("Category deleted successfully", null,
-                HttpStatus.OK);
+        return responseBuilder.success(
+                "Category deleted successfully",
+                null,
+                HttpStatus.OK
+        );
     }
 }
